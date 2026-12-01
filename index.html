@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>JavaScript 放映室 · Pursuing Coding</title>
+  <meta name="theme-color" content="#fcfcfa">
+  <link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+<header class="toolbar">
+  <div class="toolbar-inner">
+    <span class="brand"><i lang="en">JavaScript</i> 放映室</span>
+    <a class="back" href="../">返回大厅</a>
+    <label class="catalog"><span aria-hidden="true">课程目录</span><select id="chapters" aria-label="课程目录"></select></label>
+  </div>
+</header>
+<main class="workspace">
+  <div class="lesson-heading">
+    <div class="progress"><span id="step">第 01 / 12 场</span><span id="phase">跟着改</span><progress id="progress" value="0" max="12" aria-label="已完成基础场次"></progress></div>
+    <h1 id="title">给你的影院起个名字</h1>
+    <div class="lesson-brief">
+      <p id="intro"></p>
+      <p class="assignment"><strong>动手</strong><span id="task"></span></p>
+    </div>
+  </div>
+  <div class="workbench">
+    <section class="lesson" aria-label="代码与试映">
+      <div class="panel-head"><h2><label for="source">app.js</label></h2><span id="topic"></span></div>
+      <div class="writing-desk">
+        <div class="editor">
+          <div class="code-line" id="signature"><span class="line-no" aria-hidden="true">1</span><code><em>function</em> <span id="fn-name"></span>(<span id="fn-args"></span>) {</code></div>
+          <div class="input-row"><pre id="numbers" class="line-no" aria-hidden="true"></pre><textarea id="source" aria-label="函数代码" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" rows="2"></textarea></div>
+          <div class="code-line" id="closing" aria-hidden="true"><span class="line-no" id="last-line"></span><code>}</code></div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="run" aria-keyshortcuts="Meta+Enter Control+Enter" disabled>试映<kbd aria-hidden="true" id="shortcut"></kbd></button>
+          <button id="next" hidden>下一场 →</button>
+          <a id="practice" hidden></a>
+          <a class="see" href="#preview">看票面 ↓</a>
+        </div>
+      </div>
+      <p id="feedback" role="status" aria-live="polite">正在装入放映室…</p>
+      <button type="button" id="load-draft" hidden>读取另一页草稿</button>
+      <details class="guide" id="diagnostic" hidden><summary>浏览器报错</summary><p id="raw-error"></p></details>
+    </section>
+    <section class="guide reading" id="example" aria-labelledby="exampleTitle">
+      <h2 id="exampleTitle">读懂第一行</h2>
+      <pre><code id="exampleCode"></code></pre>
+      <p id="explanation"></p>
+      <details id="prediction" hidden><summary><span id="question"></span></summary><p id="answer"></p></details>
+      <details id="help"><summary>这题的提示</summary><p id="hint"></p></details>
+    </section>
+    <aside id="preview" aria-labelledby="preview-title">
+      <div class="panel-head"><h2 id="preview-title">票面预览</h2><a class="see" href="#source">回到代码 ↑</a></div>
+      <div class="screen-mount"><iframe id="screen" sandbox="allow-scripts" title="可操作的电影售票窗口"></iframe></div>
+      <p id="observe"></p>
+      <div class="project" id="project" hidden><span id="project-note"></span><button id="download" hidden>下载作品 ZIP</button><button id="extra-lesson" hidden>选做交班小结</button><a id="final-practice" href="./independent.html#brief">结课验收 · 入场计数器 →</a></div>
+    </aside>
+  </div>
+</main>
+<noscript>请启用 JavaScript 来编辑和试映。</noscript>
+<script type="module" src="./studio.js"></script>
+</body></html>

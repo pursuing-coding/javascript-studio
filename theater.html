@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>街角放映室 · 售票窗口</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <article class="ticket" aria-label="电影票">
+      <div class="landscape" aria-hidden="true"><img src="film-stills.jpg" width="864" height="1296" alt=""></div>
+      <div class="face">
+        <strong id="sign">待开场</strong>
+        <div class="caption"><h1 id="film">末班渡轮</h1><span id="time" aria-label="开场时间"></span></div>
+      </div>
+    </article>
+    <section class="counter" aria-label="售票">
+      <label id="menuField" hidden>场次<select id="menu"></select></label>
+      <label id="qtyField" hidden>张数<input id="quantity" type="number" value="1" step="1"></label>
+      <p id="bill" hidden>票款 <strong id="amount"></strong></p>
+      <button id="issue" type="button" hidden>出票</button>
+    </section>
+    <p id="receipt" role="status"></p>
+    <section id="wallet" hidden><h2>我的票夹</h2><p id="empty">票夹还是空的。</p><ol id="tickets"></ol></section>
+    <section id="handover" hidden><button id="report" type="button">交班小结</button><output id="summary" aria-live="polite"></output></section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

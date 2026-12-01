@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfcfa"><title>实作手册 · JavaScript 放映室</title>
+  <style>
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    :root { color-scheme: light; --ink: #202a2a; --muted: #52615a; --accent: #255c4c; --rule: #d9dfd9; --paper: #fcfcfa; color: var(--ink); background: var(--paper); font: 16px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif }
+    body { width: min(68rem, calc(100% - clamp(36px, 8vw, 96px))); margin: auto; padding-bottom: 3rem }
+    nav { display: flex; gap: clamp(.85rem,3vw,2rem); align-items: center; border-bottom: 1px solid var(--rule); min-height: 3.75rem }
+    nav a { display: inline-flex; align-items: center; color: var(--muted); font-size: .86rem; padding: .35rem .45rem; border-radius: 4px; min-height: 40px }
+    nav a:first-child { margin-right: auto; padding-left: 0 }
+    body:has(#first-page:target) nav a[href="#first-page"], body:not(:has(#first-page:target)) nav a[href="#brief"] { color: var(--accent); background: #edf2ee; font-weight: 600 }
+    #first-page:not(:target), body:has(#first-page:target) #brief { display: none }
+    a, summary { color: var(--accent) }
+    a { text-decoration: none }
+    a:hover { color: var(--ink) }
+    :where(a, summary, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+    section[id] { scroll-margin-top: 6rem }
+    .briefing { margin-block: clamp(1.4rem,4vh,2.5rem) clamp(1.4rem,3vh,2rem) }
+    h1 { margin: 0 0 .55rem; font-size: clamp(1.6rem,3vw,2.15rem); font-weight: 580; letter-spacing: -.02em; line-height: 1.35 }
+    p { margin: .45rem 0 .8rem; color: #384b42; text-wrap: pretty; overflow-wrap: anywhere }
+    .briefing p { max-width: 45em; font-size: 1.02rem }
+    h2 { margin: 0 0 .55rem; font-size: 1.12rem; font-weight: 610 }
+    h3 { margin: 1.15rem 0 .35rem; font-size: 1rem; font-weight: 600 }
+    .spread { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: clamp(2rem,5vw,5rem); align-items: start }
+    .work, .verification { min-width: 0; padding-top: 1rem; border-top: 1px solid #9faea4 }
+    .note-label { display: block; margin: .85rem 0 .25rem; font-size: .85rem; color: var(--muted) }
+    textarea { display: block; width: 100%; min-height: 5rem; resize: vertical; padding: .65rem .8rem; font: inherit; font-size: 16px; line-height: 1.5; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 5px }
+    textarea:focus { outline: none; border-color: var(--accent) }
+    textarea::placeholder { color: #66756c }
+    .work > h3 { margin-top: 1.3rem }
+    details { border-top: 1px solid var(--rule); margin-top: .6rem }
+    .help { margin-top: 1rem }
+    .help > details { margin: 0 }
+    summary { cursor: pointer; padding-block: .7rem; font-size: .9rem; font-weight: 550 }
+    details p { font-size: .92rem }
+    code, kbd { font: .9em/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; color: #28554c }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: .45rem 0 .85rem; padding: .8rem 1rem; background: #f0f4ef; border-radius: 5px }
+    .check-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem }
+    .check-heading output { font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--accent) }
+    .verification > p { margin-top: 0; font-size: .88rem; color: var(--muted) }
+    .case { display: flex; align-items: flex-start; gap: .7rem; padding: .65rem .18rem; border-top: 1px solid var(--rule); cursor: pointer }
+    .case strong, .case small { display: block }
+    .case strong { font-size: .94rem; font-weight: 550 }
+    .case small { font-size: .85rem; color: var(--muted) }
+    .case input { accent-color: var(--accent); flex: none; width: 1rem; height: 1rem; margin: .27rem 0 0 }
+    .handoff { display: inline-flex; min-height: 44px; align-items: center; margin-top: .65rem; font-size: .92rem }
+    .storage-note { color: var(--muted); font-size: .85rem }
+    @media (max-width: 760px) {
+      body { max-width: 38rem }
+      nav { min-height: 3rem }
+      .spread { grid-template-columns: minmax(0,1fr); gap: 1.5rem }
+      .briefing p { font-size: .96rem }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="实作导航"><a href="./index.html">← 返回放映室</a><a href="#first-page">中途实作</a><a href="#brief">结课验收</a></nav>
+  <main>
+    <section id="first-page" aria-labelledby="vote-title">
+      <header class="briefing">
+        <h1 id="vote-title">散场投票牌</h1>
+        <p>放映员想让观众选出下次加映的电影。“门口放两部片，每人点一下自己想看的那部。我随时能看见各有几票、哪部领先。票数一样的时候，也请告诉我。”</p>
+      </header>
+      <div class="spread">
+        <div class="work">
+          <h2>先把这句话拆开</h2>
+          <p>挑两部你喜欢的电影。先画出观众会看到的页面。两次点击之间要记住什么？换个人投另一部时，哪些文字要一起变？</p>
+          <label class="note-label" for="vote-plan">我的实现思路</label>
+          <textarea id="vote-plan" rows="3" placeholder="用自己的话写，或画在纸上。"></textarea>
+          <h3>把投票牌做出来</h3>
+          <p>新建文件夹，用纯文本保存 <code>index.html</code> 和 <code>app.js</code>。元素和函数由你命名。先挑一个能亲手验证的动作做通，再补齐其余行为。双击网页就能投票，这次刷新可以从零开始。</p>
+          <div class="help">
+            <details><summary>第一次在本机把按钮和脚本接起来？</summary>
+              <p>可以先在另一个文件夹试这盏门廊灯，看看 HTML 怎样加载脚本。在 Mac 的“文本编辑”里，先选“格式”里的“制作纯文本”，核对文件名末尾有没有多出 <code>.txt</code>。灯亮后收起示例，回到你自己的投票牌。</p>
+              <h3>index.html</h3>
+              <pre><code id="lamp-html">&lt;!doctype html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;门廊灯&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;button id="switch"&gt;开灯&lt;/button&gt;
+  &lt;p id="lamp"&gt;灯灭了&lt;/p&gt;
+  &lt;script src="app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+              <p>双击 <code>index.html</code>，应看见按钮和“灯灭了”。<code>id</code> 给每个元素起一个唯一的名字。最后的 <code>script</code> 让浏览器读完按钮后加载同目录的脚本。</p>
+              <h3>app.js</h3>
+              <pre><code id="lamp-js">const button = document.getElementById("switch");
+const lamp = document.getElementById("lamp");
+
+function turnOn() {
+  lamp.textContent = "灯亮了";
+}
+
+button.addEventListener("click", turnOn);</code></pre>
+              <p>保存脚本后刷新页面。点击前读一遍代码，猜哪一行已经执行、哪一行在等你点击，再按一次验证。</p>
+            </details>
+            <details><summary>点第二次，票数总回到 1？</summary>
+              <p>在点击处理函数的第一行打印你保存的票数。如果两次都从 0 开始，先读这个调暗灯光的例子。<code>let</code> 声明一个能重新赋值的变量。</p>
+              <pre><code>let brightness = 10;
+function dim() {
+  brightness = brightness - 1;
+}</code></pre>
+              <p>连续调用两次 <code>dim()</code> 后亮度是 8。试着把第一行挪进函数，每次调用都会重新从 10 开始。回到投票牌，检查初始化写在哪里。</p>
+              <p>想一想两种写法的用途。<code>a === b</code> 检查两数是否相同，<code>a > b</code> 检查前者是否较大。用纸上的两组票数先算一遍，再决定页面要写哪句话。</p>
+            </details>
+            <details><summary>按钮能看到，点击没反应？</summary>
+              <p>做一次可还原的排错练习。把 HTML 里按钮的 <code>id="switch"</code> 改成 <code>id="bell"</code>，保留原来的脚本，保存并刷新。按钮还在，点击却失效了。</p>
+              <p>在 Mac 的 Safari 中，先到“设置”的“高级”页启用网页开发者功能，再回到练习页面按 <kbd>⌥⌘C</kbd> 打开控制台。<a href="https://webkit.org/web-inspector/enabling-web-inspector/">WebKit 设置说明 ↗</a></p>
+              <p>打开浏览器开发者工具的控制台，读第一条红色错误。在控制台输入下面两行，每行按一次回车。第一次应得到 <code>null</code>，第二次能找到按钮。这样就定位到了脚本查找按钮的那一行。</p>
+              <pre><code>document.getElementById("switch")
+document.getElementById("bell")</code></pre>
+              <p>让脚本和 HTML 使用同一个名字，刷新后再点。若查找能得到按钮但点灯仍失败，在点击函数的第一行临时加上 <code>console.log("收到点击");</code>。每点一次出现一条记录，说明事件已经接通，接下来查写入灯状态的那一行。验证后删掉日志。</p>
+            </details>
+          </div>
+        </div>
+        <div class="verification">
+          <div class="check-heading"><h2>用三次投票验收</h2><output aria-label="中途实作自验进度"></output></div>
+          <p>在你做的页面上按顺序操作，对上结果再勾选。</p>
+          <label class="case"><input type="checkbox" id="vote-start"><span><strong>刚打开，两部电影都显示 0 票</strong><small>能看出当前平票。</small></span></label>
+          <label class="case"><input type="checkbox" id="vote-first"><span><strong>给第一部投一票</strong><small>票数为 1、0，第一部领先。</small></span></label>
+          <label class="case"><input type="checkbox" id="vote-tie"><span><strong>给第二部投一票</strong><small>票数为 1、1，重新显示平票。</small></span></label>
+          <label class="case"><input type="checkbox" id="vote-lead"><span><strong>再给第二部投一票</strong><small>票数为 1、2，领先者换成第二部。</small></span></label>
+          <p>读一遍你写的点击函数。最后一票改变了哪个值？哪一行据此更新了领先者？</p>
+          <a class="handoff" id="resume-course" href="./index.html#lesson-9" hidden>回到第 9 场 →</a>
+        </div>
+      </div>
+    </section>
+    <section id="brief" aria-labelledby="counter-title">
+      <header class="briefing">
+        <h1 id="counter-title">入场计数器</h1>
+        <p>检票员只有一只手空着。“来一个人我就点一下，误点能撤回。中途刷新页面，还得接着原来的人数往下数。”</p>
+      </header>
+      <div class="spread">
+        <div class="work">
+          <h2>从空目录交付一页工具</h2>
+          <p>另建空文件夹，收起放映室和投票牌源码。可以查语法。自己决定页面上放什么、人数由谁保存、打开页面时先做什么。完成后打开自己的网页，按验收清单逐项检验。</p>
+          <h3>交付前走读一次</h3>
+          <p>指着自己的代码讲清楚，点击后是谁改了人数，刷新后第一次数值从哪里来。基础操作跑通后，接下检票员的追加需求。</p>
+          <div class="help">
+            <details><summary>不知道从哪里开始？</summary>
+              <p>先只做一个按钮和一处数字，让一次点击能改变数字，再接撤回。用 <code>let</code> 给会变化的数取名，例如 <code>let score = 0;</code>。第 7 场处理过下限，第 11、12 场练过存取数据。在自己的网页中，浏览器提供的存储叫 <code>localStorage</code>；读回的文字需要转成数字才能相加。</p>
+              <p>若浏览器限制直接打开文件时的存储，可以在装有 Python 3 的电脑上，从项目文件夹打开终端，运行 <code>python3 -m http.server 8000 --bind 127.0.0.1</code>，再访问 <code>http://127.0.0.1:8000/</code>。之后在同一个地址测试刷新。</p>
+            </details>
+            <details><summary>刷新后能显示 2，为什么下一次点击却回到 1？</summary>
+              <p>显示区可能读到了存档，负责加一的变量却仍从 0 开始。假如你的变量叫 <code>score</code>，在点击函数第一行临时加上 <code>console.log(score, typeof score);</code>。刷新后点一次，看看它是数字 0、数字 2，还是字符串 "2"。后一个输出会告诉你它的类型。</p>
+              <p>把初始化、每次点击后的计算和显示各走一遍，确认它们都用同一个人数。用原来出错的顺序复测：数到 2，刷新，再点一次，结果应为 3。</p>
+            </details>
+            <details><summary>怎样留下可以反复运行的检查？</summary>
+              <p>把“给定当前人数和一次变动，算出下一人数”单独写成一个函数。按钮负责接收点击，计算函数可以直接用数字来试。假设你把它命名为 <code>nextCount</code>，下面两句就能在改代码后反复运行。</p>
+              <pre><code>console.assert(nextCount(0, -1) === 0, "空场撤回");
+console.assert(nextCount(2, 1) === 3, "最后一个位置");</code></pre>
+              <p>自己再写一条检查满员后入场的断言。临时去掉上限，确认这条断言会报错，再把上限恢复。数值检查通过后，仍要亲手刷新页面，验证保存和恢复也已接通。</p>
+            </details>
+          </div>
+        </div>
+        <div class="verification">
+          <div class="check-heading"><h2>现场验收</h2><output aria-label="结课自验进度"></output></div>
+          <p>用自己的作品从 0 开始，按顺序核对。勾选记录的是你的实测结果。</p>
+          <label class="case"><input type="checkbox" id="count-empty"><span><strong>刚打开先撤回两次</strong><small>人数保持在 0。</small></span></label>
+          <label class="case"><input type="checkbox" id="count-undo"><span><strong>入场三次，再撤回一次</strong><small>人数依次显示 1、2、3、2。</small></span></label>
+          <label class="case"><input type="checkbox" id="count-reload"><span><strong>刷新，再入场一次</strong><small>刷新后先显示 2，接着增加到 3。</small></span></label>
+          <label class="case"><input type="checkbox" id="count-zero"><span><strong>撤回到 0，再刷新</strong><small>仍显示 0，新来一人时从 1 开始。</small></span></label>
+          <details id="change-request"><summary>打开检票员的追加需求</summary>
+            <p>“今天只有 3 个位置。”满员后继续按入场，人数应停在 3。有人离场后，空出的位置还能再用。</p>
+            <label class="case"><input type="checkbox" id="count-full"><span><strong>从 0 连按四次入场</strong><small>依次显示 1、2、3、3。</small></span></label>
+            <label class="case"><input type="checkbox" id="count-reopen"><span><strong>满员时刷新，撤回一人再入场</strong><small>刷新后仍是 3，随后变成 2、3。</small></span></label>
+            <p>改完后重新实测上面的基础操作。如果明天再多开一个位置，你会改哪里、重测哪两步？</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <p class="storage-note" id="storage-note" role="status" hidden>当前浏览器只能在本页保留笔记和勾选。</p>
+  </main>
+  <script>
+    const prefix = "pursuing.cinema.practice.v1.";
+    const plan = document.getElementById("vote-plan");
+    const checks = [...document.querySelectorAll(".case input")];
+    const fields = [plan, ...checks];
+    const notice = document.getElementById("storage-note");
+
+    function updateCounts() {
+      for (const group of document.querySelectorAll(".verification")) {
+        const total = group.querySelectorAll("input").length;
+        const done = group.querySelectorAll("input:checked").length;
+        group.querySelector("output").textContent = "自验 " + done + " / " + total;
+      }
+    }
+    function restore() {
+      try {
+        for (const field of fields) {
+          const saved = localStorage.getItem(prefix + field.id);
+          if (field === plan) plan.value = saved || "";
+          else field.checked = saved === "1";
+        }
+      } catch { notice.hidden = false; }
+      updateCounts();
+    }
+    for (const field of fields) {
+      field.addEventListener(field === plan ? "input" : "change", () => {
+        try {
+          const value = field === plan ? plan.value : field.checked ? "1" : "";
+          if (value) localStorage.setItem(prefix + field.id, value);
+          else localStorage.removeItem(prefix + field.id);
+        } catch { notice.hidden = false; }
+        if (field !== plan) updateCounts();
+      });
+    }
+    function markCurrentPage() {
+      const fragment = location.hash === "#first-page" ? "#first-page" : "#brief";
+      for (const link of document.querySelectorAll('nav a[href^="#"]')) {
+        if (link.hash === fragment) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+    }
+    restore();
+    markCurrentPage();
+    window.addEventListener("hashchange", markCurrentPage);
+    if (location.protocol === "file:") {
+      document.querySelector('nav a[href="./index.html"]').textContent = "← 返回售票窗口";
+    }
+    document.getElementById("resume-course").hidden = new URLSearchParams(location.search).get("from") !== "course";
+  </script>
+</body>
+</html>
