@@ -1,63 +1,265 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>JavaScript 放映室 · Pursuing Coding</title>
-  <meta name="theme-color" content="#fcfcfa">
-  <link rel="stylesheet" href="./studio.css">
+  <meta name="theme-color" id="themeColor" content="#f3f6fb">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23facc15'/><text x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='18' fill='%2314171f'>JS</text></svg>">
+  <script>
+    try {
+      if (localStorage.getItem("pursuing-coding.theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+        document.getElementById("themeColor").content = "#0d0f13";
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./studio.css?v=20">
 </head>
 <body>
 <header class="toolbar">
   <div class="toolbar-inner">
-    <span class="brand"><i lang="en">JavaScript</i> 放映室</span>
+    <span class="brand"><span class="brand-mark" aria-hidden="true">JS</span><i lang="en">JavaScript</i><span class="brand-sub"> 放映室</span></span>
+    <span class="toolbar-sep brand-sep" aria-hidden="true"></span>
     <a class="back" href="../">返回大厅</a>
-    <label class="catalog"><span aria-hidden="true">课程目录</span><select id="chapters" aria-label="课程目录"></select></label>
-  </div>
-</header>
-<main class="workspace">
-  <div class="lesson-heading">
-    <div class="progress"><span id="step">第 01 / 12 场</span><span id="phase">跟着改</span><progress id="progress" value="0" max="12" aria-label="已完成基础场次"></progress></div>
-    <h1 id="title">给你的影院起个名字</h1>
-    <div class="lesson-brief">
-      <p id="intro"></p>
-      <p class="assignment"><strong>动手</strong><span id="task"></span></p>
-    </div>
-  </div>
-  <div class="workbench">
-    <section class="lesson" aria-label="代码与试映">
-      <div class="panel-head"><h2><label for="source">app.js</label></h2><span id="topic"></span></div>
-      <div class="writing-desk">
-        <div class="editor">
-          <div class="code-line" id="signature"><span class="line-no" aria-hidden="true">1</span><code><em>function</em> <span id="fn-name"></span>(<span id="fn-args"></span>) {</code></div>
-          <div class="input-row"><pre id="numbers" class="line-no" aria-hidden="true"></pre><textarea id="source" aria-label="函数代码" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" rows="2"></textarea></div>
-          <div class="code-line" id="closing" aria-hidden="true"><span class="line-no" id="last-line"></span><code>}</code></div>
-        </div>
-        <div class="actions">
-          <button class="primary" id="run" aria-keyshortcuts="Meta+Enter Control+Enter" disabled>试映<kbd aria-hidden="true" id="shortcut"></kbd></button>
+    <div class="topbar-status" id="topbar-status">
+      <div class="status-pill">
+        <p id="feedback" role="status" aria-live="polite" data-idle="按 ⌘↵ 或点「试映」实时更新票面">正在装入放映室…</p>
+        <div class="status-actions">
+          <button type="button" id="load-draft" hidden>读取另一页草稿</button>
           <button id="next" hidden>下一场 →</button>
           <a id="practice" hidden></a>
           <a class="see" href="#preview">看票面 ↓</a>
         </div>
       </div>
-      <p id="feedback" role="status" aria-live="polite">正在装入放映室…</p>
-      <button type="button" id="load-draft" hidden>读取另一页草稿</button>
-      <details class="guide" id="diagnostic" hidden><summary>浏览器报错</summary><p id="raw-error"></p></details>
-    </section>
+    </div>
+    <div class="progress-meter">
+      <span class="progress-label">进度</span>
+      <span id="progress-count">0/12</span>
+      <progress id="progress" value="0" max="12" aria-label="已完成基础场次"></progress>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="step-pager">
+      <button type="button" class="step-btn" id="prev-lesson" aria-label="上一场" title="上一场 (Alt+←)">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8L10 12.5"/></svg>
+      </button>
+      <span id="step">1 / 12</span>
+      <button type="button" class="step-btn" id="next-lesson" aria-label="下一场" title="下一场 (Alt+→)">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5"/></svg>
+      </button>
+    </div>
+    <div class="catalog" id="catalog">
+      <button type="button" class="catalog-trigger" id="catalog-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="catalog-menu">
+        <span>课程目录</span>
+        <svg class="catalog-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+      </button>
+      <div class="catalog-menu" id="catalog-menu" role="menu" aria-label="课程目录" hidden>
+        <div class="catalog-head">
+          <span id="catalog-summary">已完成 0 / 12 场</span>
+          <span class="catalog-note" id="catalog-note">按顺序解锁</span>
+        </div>
+        <div class="catalog-list" id="catalog-list"></div>
+      </div>
+    </div>
+    <span class="toolbar-sep" aria-hidden="true"></span>
+    <div class="toolbar-tools">
+      <button type="button" class="tool-icon" id="theme-toggle" aria-label="切换暗色模式" title="切换主题">
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button type="button" class="tool-icon tool-danger" id="reset-progress" aria-label="重置全部进度" title="重置全部进度">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="workspace">
+  <article class="guide-pane" aria-label="课程讲义">
+    <div class="lesson-eyebrow">
+      <span class="eyebrow-step" id="eyebrow-step">第 01 场</span>
+      <span class="eyebrow-sep" aria-hidden="true">·</span>
+      <span class="eyebrow-phase" id="phase">跟着改</span>
+      <span class="eyebrow-topic" id="topic">文字与页面元素</span>
+    </div>
+    <h1 id="title">给你的影院起个名字</h1>
+    <div class="assignment-box">
+      <span class="assignment-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+        <span>本场任务</span>
+      </span>
+      <p id="task"></p>
+    </div>
+    <p id="intro"></p>
+
     <section class="guide reading" id="example" aria-labelledby="exampleTitle">
-      <h2 id="exampleTitle">读懂第一行</h2>
-      <pre><code id="exampleCode"></code></pre>
+      <div class="example-head">
+        <h2 id="exampleTitle">读懂第一行</h2>
+        <button type="button" id="copy-example" aria-label="复制示例代码">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span class="copy-label">复制</span>
+        </button>
+      </div>
+      <div class="example-wrap">
+        <pre><code id="exampleCode"></code></pre>
+      </div>
       <p id="explanation"></p>
-      <details id="prediction" hidden><summary><span id="question"></span></summary><p id="answer"></p></details>
-      <details id="help"><summary>这题的提示</summary><p id="hint"></p></details>
+      <div class="pitfall" id="pitfall" hidden>
+        <span class="pitfall-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><circle cx="12" cy="16" r=".6" fill="currentColor"/></svg>
+          <span>易错点</span>
+        </span>
+        <p id="pitfall-text"></p>
+      </div>
     </section>
+
+    <div class="think-box" id="prediction" hidden>
+      <div class="think-content">
+        <span class="think-tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a3 3 0 0 1 5.6 1.2c0 1.8-2.8 2.6-2.8 2.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg>
+          <span>思考</span>
+        </span>
+        <p id="question"></p>
+      </div>
+      <button type="button" class="think-btn" id="open-answer">查看解析</button>
+    </div>
+  </article>
+
+  <div class="stage-pane" id="stage-pane">
+    <section class="lesson" aria-label="代码与试映">
+      <div class="panel-head">
+        <div class="editor-title">
+          <svg class="editor-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg>
+          <h2><label for="source">JS 编辑器</label></h2>
+          <span class="file-badge">app.js</span>
+        </div>
+        <div class="editor-tools">
+          <button type="button" class="ed-btn" id="open-cheatsheet" title="JS 语法速查">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5A2.5 2.5 0 0 1 4.5 2H11a2 2 0 0 1 2 2v16a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 0 2 21V4.5Z"/><path d="M22 4.5A2.5 2.5 0 0 0 19.5 2H13a2 2 0 0 0-2 2v16a1.5 1.5 0 0 1 1.5-1.5h7A2.5 2.5 0 0 1 22 21V4.5Z"/></svg>
+            <span>速查</span>
+          </button>
+          <button type="button" class="ed-btn" id="open-hint" title="查看本场提示">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+            <span>提示</span>
+          </button>
+          <button type="button" class="ed-btn" id="open-solution" title="查看参考答案">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+            <span>答案</span>
+          </button>
+          <button type="button" class="ed-btn" id="reset-lesson" title="重置本场代码">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>重置</span>
+          </button>
+          <button class="primary" id="run" aria-keyshortcuts="Meta+Enter Control+Enter" disabled>试映<kbd aria-hidden="true" id="shortcut"></kbd></button>
+        </div>
+      </div>
+      <div class="writing-desk">
+        <div class="editor">
+          <div class="code-line" id="signature"><span class="line-no" aria-hidden="true">1</span><code><em>function</em> <span id="fn-name"></span>(<span id="fn-args"></span>) {</code></div>
+          <div class="input-row"><div class="active-line" id="active-line" aria-hidden="true" hidden></div><pre id="numbers" class="line-no" aria-hidden="true"></pre><pre id="highlight" class="source-highlight" aria-hidden="true"></pre><textarea id="source" aria-label="函数代码" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" rows="1"></textarea></div>
+          <div class="code-line" id="closing" aria-hidden="true"><span class="line-no" id="last-line"></span><code>}</code></div>
+        </div>
+      </div>
+      <div class="desk-tray">
+        <details class="guide" id="diagnostic" hidden><summary><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><circle cx="12" cy="16" r=".6" fill="currentColor"/></svg><span>浏览器报错</span></summary><p id="raw-error"></p></details>
+        <section class="console-box" id="console-box" aria-label="控制台输出" hidden>
+          <div class="console-head"><span class="console-title"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>控制台输出</span></span><button type="button" id="clear-console">清空</button></div>
+          <pre id="console-output"></pre>
+        </section>
+      </div>
+    </section>
+
     <aside id="preview" aria-labelledby="preview-title">
-      <div class="panel-head"><h2 id="preview-title">票面预览</h2><a class="see" href="#source">回到代码 ↑</a></div>
-      <div class="screen-mount"><iframe id="screen" sandbox="allow-scripts" title="可操作的电影售票窗口"></iframe></div>
-      <p id="observe"></p>
-      <div class="project" id="project" hidden><span id="project-note"></span><button id="download" hidden>下载作品 ZIP</button><button id="extra-lesson" hidden>选做交班小结</button><a id="final-practice" href="./independent.html#brief">结课验收 · 入场计数器 →</a></div>
+      <div class="preview-bar" id="preview-drag-handle">
+        <svg class="drag-grip" width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3.5" r="1.2"/><circle cx="11" cy="3.5" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="12.5" r="1.2"/><circle cx="11" cy="12.5" r="1.2"/></svg>
+        <svg class="pip-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M9.5 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>
+        <h2 id="preview-title">票面预览</h2>
+        <span class="pip-badge" aria-hidden="true">已通过</span>
+        <a class="see" href="#source">回到代码 ↑</a>
+        <div class="preview-bar-tools">
+          <button type="button" class="pip-btn" id="toggle-preview-min" aria-label="折叠小窗" aria-pressed="false" title="折叠/展开小窗">
+            <svg class="icon-min" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+            <svg class="icon-restore" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button type="button" class="pip-btn" id="toggle-preview-zoom" aria-label="放大票面预览" title="放大预览">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </button>
+          <button type="button" class="pip-btn pip-close" id="close-preview-zoom" aria-label="收起票面预览" title="收起 (Esc)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="preview-body">
+        <div class="screen-mount"><iframe id="screen" sandbox="allow-scripts" title="可操作的电影售票窗口"></iframe></div>
+        <p id="observe"></p>
+        <div class="project" id="project" hidden><span id="project-note"></span><button id="download" hidden>下载作品 ZIP</button><button id="extra-lesson" hidden>选做交班小结</button><a id="final-practice" href="./independent.html#brief">结课验收 · 入场计数器 →</a></div>
+      </div>
+      <div class="pip-resize" id="preview-resize-handle" aria-hidden="true" title="拖拽调整小窗大小"></div>
     </aside>
   </div>
 </main>
+
+<div class="preview-backdrop" id="preview-backdrop" hidden></div>
+
+<div class="modal-backdrop" id="studio-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <span class="modal-icon" id="modal-icon" aria-hidden="true">
+        <svg class="icon-hint" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+        <svg class="icon-solution" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+        <svg class="icon-answer" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+        <svg class="icon-reset" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <svg class="icon-cheatsheet" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5A2.5 2.5 0 0 1 4.5 2H11a2 2 0 0 1 2 2v16a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 0 2 21V4.5Z"/><path d="M22 4.5A2.5 2.5 0 0 0 19.5 2H13a2 2 0 0 0-2 2v16a1.5 1.5 0 0 1 1.5-1.5h7A2.5 2.5 0 0 1 22 21V4.5Z"/></svg>
+      </span>
+      <h3 id="modal-title"></h3>
+      <button type="button" class="modal-close" id="modal-close" aria-label="关闭弹窗">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-hint-pane" hidden>
+        <div class="modal-note">
+          <p id="hint"></p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="primary-soft modal-dismiss">知道了</button>
+        </div>
+      </div>
+      <div id="modal-solution-pane" hidden>
+        <div class="modal-code-box">
+          <div class="modal-code-bar">
+            <span>app.js · 参考实现</span>
+            <button type="button" class="modal-copy" id="copy-solution">复制代码</button>
+          </div>
+          <pre><code id="solution-code"></code></pre>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="modal-cancel">取消</button>
+          <button type="button" class="primary-soft" id="apply-solution">填入编辑器</button>
+        </div>
+      </div>
+      <div id="modal-answer-pane" hidden>
+        <p class="modal-question" id="modal-question"></p>
+        <p id="answer"></p>
+        <div class="modal-actions">
+          <button type="button" class="primary-soft modal-dismiss">知道了</button>
+        </div>
+      </div>
+      <div id="modal-reset-pane" hidden>
+        <div class="modal-note modal-note-danger">
+          <p>将清空全部 13 场的通过记录、代码草稿和票夹内容，此操作不可撤销。</p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn modal-dismiss">取消</button>
+          <button type="button" class="danger-soft" id="confirm-reset">确认清空</button>
+        </div>
+      </div>
+      <div id="modal-cheatsheet-pane" hidden>
+        <div class="cheatsheet-grid" id="cheatsheet-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <noscript>请启用 JavaScript 来编辑和试映。</noscript>
-<script type="module" src="./studio.js"></script>
+<script type="module" src="./studio.js?v=20"></script>
 </body></html>

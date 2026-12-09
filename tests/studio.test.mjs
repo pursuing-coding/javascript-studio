@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { before, after, beforeEach, afterEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { webkit } from "playwright-core";
+import { lessons } from "../lessons.js";
 
 const base = "http://127.0.0.1/javascript-studio/";
 const prefix = "pursuing.cinema.v1.";
@@ -38,6 +39,11 @@ beforeEach(async () => {
 });
 afterEach(async () => { await context.close(); });
 
+async function selectChapter(targetPage, index) {
+  await targetPage.locator("#catalog-toggle").click();
+  await targetPage.locator(`#catalog-list button[data-index="${index}"]`).click();
+}
+
 async function resume(stage, wallet = []) {
   await page.evaluate(({prefix, samples, stage, wallet}) => {
     for (const [name, body] of Object.entries(samples)) localStorage.setItem(prefix + "passed." + name, body);
@@ -56,11 +62,11 @@ test("a failed draft write preserves completed lessons and allows editing in mem
   const editor = page.locator("#source");
   await editor.fill("// 未完成");
   assert.equal(await page.locator("#progress").getAttribute("value"), "12");
-  await page.selectOption("#chapters", "0");
+  await selectChapter(page, 0);
   assert.equal(await editor.inputValue(), sign);
-  await page.selectOption("#chapters", "9");
+  await selectChapter(page, 9);
   assert.equal(await editor.inputValue(), "// 未完成");
-  await page.selectOption("#chapters", "7");
+  await selectChapter(page, 7);
   const [workbook] = await Promise.all([
     context.waitForEvent("page"),
     page.getByRole("link", {name: /做散场投票牌/}).click()
@@ -69,8 +75,8 @@ test("a failed draft write preserves completed lessons and allows editing in mem
   assert.equal(await workbook.locator("#resume-course").isVisible(), false);
   await workbook.close();
   await page.locator("#next").click();
-  assert.equal(await page.locator("#chapters").inputValue(), "8");
-  await page.selectOption("#chapters", "9");
+  assert.equal(await page.locator("#catalog-list button.is-current").getAttribute("data-index"), "8");
+  await selectChapter(page, 9);
   assert.equal(await editor.inputValue(), "// 未完成");
 });
 
@@ -106,7 +112,7 @@ test("price updates while typing, and revisiting saving keeps valid earlier tick
   const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), prefix + "wallet");
   assert.equal(saved.length, 2);
   assert.deepEqual(saved[0], old);
-  await page.selectOption("#chapters", "11");
+  await selectChapter(page, 11);
   await ticket.locator("#tickets li").nth(1).waitFor();
   assert.match(await rows.nth(1).innerText(), /84/);
 });
@@ -158,13 +164,16 @@ test("a learner can distinguish a fixed title from a property using their own pr
 
   assert.ok(await page.locator("#intro").isVisible());
   assert.ok(await page.locator("#exampleCode").isVisible());
-  assert.ok(await page.locator("#explanation").isVisible());
   assert.equal(await page.locator("#hint").isVisible(), false);
-  await page.locator("#help summary").click();
-  assert.ok(await page.locator("#hint").isVisible());
+  await page.locator("#open-hint").click();
+  await page.locator("#hint").waitFor({ state: "visible" });
+  await page.keyboard.press("Escape");
+  await page.locator("#studio-modal").waitFor({ state: "hidden" });
   assert.equal(await page.locator("#answer").isVisible(), false);
-  await page.locator("#prediction summary").click();
-  assert.ok(await page.locator("#answer").isVisible());
+  await page.locator("#open-answer").click();
+  await page.locator("#answer").waitFor({ state: "visible" });
+  await page.keyboard.press("Escape");
+  await page.locator("#studio-modal").waitFor({ state: "hidden" });
   await tryBody('label.textContent = "末班渡轮";', "error");
   await film.filter({hasText: "末班渡轮"}).waitFor();
   await input.fill("午夜重映");
@@ -215,7 +224,7 @@ test("finishing an old export after editing or switching lessons does not downlo
   await fetching;
   assert.equal(await page.locator("#download").isDisabled(), true);
   const cancelled = page.waitForEvent("requestfailed", r => r.url().endsWith("independent.html"));
-  await page.selectOption("#chapters", "0");
+  await selectChapter(page, 0);
   await page.locator("#source").fill("// 修改中");
   release();
   await cancelled;
@@ -247,7 +256,7 @@ test("all twelve lessons unlock in order and the student's project downloads", a
   let stage = 0;
   for (const [name, body] of Object.entries(samples)) {
     assert.equal(await page.locator("#fn-name").textContent(), name);
-    assert.equal(await page.locator("#chapters option:enabled").count(), stage + 1);
+    assert.equal(await page.locator("#catalog-list button.catalog-item:enabled").count(), stage + 1);
     await editor.fill(body);
     await page.locator("#run").click();
     await page.locator('#feedback[data-kind="ok"]').waitFor();
@@ -270,6 +279,7 @@ test("all twelve lessons unlock in order and the student's project downloads", a
       await page.locator("#change-request summary").click();
       await page.locator("#count-reopen").check();
       await page.getByRole("link", {name: /返回放映室/}).click();
+      await page.frameLocator("#screen").locator("#issue").waitFor();
       await page.locator("#extra-lesson").click();
     } else {
       await page.locator("#next").click();
@@ -289,7 +299,7 @@ test("export rechecks saved drafts when assets finish loading", async () => {
   const other = await context.newPage();
   await other.goto(base);
   await other.locator("#run:enabled").waitFor();
-  await other.selectOption("#chapters", "0");
+  await selectChapter(other, 0);
   let release;
   const held = new Promise(resolve => { release = resolve; });
   await page.route("**/independent.html", async route => {
@@ -306,4 +316,123 @@ test("export rechecks saved drafts when assets finish loading", async () => {
   await page.waitForFunction(() => document.getElementById("feedback").textContent.includes("另一页"));
   assert.equal(downloads.length, 0);
   assert.equal(await page.locator("#download").isVisible(), false);
+});
+
+test("every lesson solution passes grading, including setupReport", async () => {
+  assert.equal(lessons.length, 13);
+  for (let i = 0; i < lessons.length; i++) {
+    const lesson = lessons[i];
+    assert.ok(lesson.solution && lesson.solution.trim().length > 0, `${lesson.name} missing solution`);
+    assert.ok(lesson.pitfall && lesson.pitfall.trim().length > 0, `${lesson.name} missing pitfall`);
+    assert.equal(await page.locator("#fn-name").textContent(), lesson.name);
+    await page.locator("#open-solution").click();
+    await page.locator("#solution-code").waitFor({ state: "visible" });
+    await page.locator("#apply-solution").click();
+    await page.locator("#studio-modal").waitFor({ state: "hidden" });
+    await page.locator("#run").click();
+    await page.locator('#feedback[data-kind="ok"]').waitFor();
+    if (i < lessons.length - 1) {
+      await selectChapter(page, i + 1);
+    }
+  }
+});
+
+test("Tab/comment shortcuts, lesson reset with undo, dark mode sync, and console capture work", async () => {
+  assert.equal(await page.locator("#prev-lesson").isDisabled(), true);
+  assert.equal(await page.locator("#next-lesson").isDisabled(), true);
+
+  const editor = page.locator("#source");
+  await editor.focus();
+  await editor.press(process.platform === "darwin" ? "Meta+/" : "Control+/");
+  assert.match(await editor.inputValue(), /^\/\/ sign\.textContent/);
+  await editor.press(process.platform === "darwin" ? "Meta+/" : "Control+/");
+  assert.equal(await editor.inputValue(), 'sign.textContent = "待开场";');
+
+  await editor.fill("console.log('影院已开灯', 42);\nsign.textContent = '星光';");
+  await page.locator("#run").click();
+  await page.locator('#feedback[data-kind="ok"]').waitFor();
+  await page.locator("#console-box").waitFor({ state: "visible" });
+  assert.match(await page.locator("#console-output").innerText(), /影院已开灯 42/);
+
+  await page.locator("#reset-lesson").click();
+  assert.equal(await editor.inputValue(), 'sign.textContent = "待开场";');
+  await editor.press(process.platform === "darwin" ? "Meta+z" : "Control+z");
+  assert.match(await editor.inputValue(), /星光/);
+
+  await page.locator("#theme-toggle").click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  await page.frameLocator("#screen").locator('html[data-theme="dark"]').waitFor({ state: "attached" });
+
+  // Custom course catalog popover interactions: open, locked state, Escape, click outside
+  const toggle = page.locator("#catalog-toggle");
+  const menu = page.locator("#catalog-menu");
+  await toggle.click();
+  await menu.waitFor({ state: "visible" });
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  assert.equal(await page.locator('#catalog-list button[data-index="0"]').isEnabled(), true);
+  assert.equal(await page.locator('#catalog-list button[data-index="5"]').isDisabled(), true);
+  await page.keyboard.press("Escape");
+  await menu.waitFor({ state: "hidden" });
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  await toggle.click();
+  await menu.waitFor({ state: "visible" });
+  await page.locator("#title").click();
+  await menu.waitFor({ state: "hidden" });
+
+  // Topbar quick stepper & horizontal splitter controls (lesson 1 passed above -> lesson 2 unlocked)
+  assert.equal(await page.locator("#prev-lesson").isDisabled(), true);
+  assert.equal(await page.locator("#next-lesson").isEnabled(), true);
+  await page.locator("#next-lesson").click();
+  assert.equal(await page.locator("#fn-name").textContent(), "showTitle");
+  assert.equal(await page.locator("#prev-lesson").isEnabled(), true);
+  await page.locator("#prev-lesson").click();
+  assert.equal(await page.locator("#fn-name").textContent(), "lightSign");
+  await page.frameLocator("#screen").locator(".ticket").waitFor({ state: "visible" });
+
+  // Draggable PiP preview: drag moves box, dblclick resets, minimize folds, zoom expands to lightbox
+  const previewBox = page.locator("#preview");
+  const handle = page.locator("#preview-drag-handle");
+  const startBox = await previewBox.boundingBox();
+  const handleBox = await handle.boundingBox();
+  await page.mouse.move(handleBox.x + 40, handleBox.y + 18);
+  await page.mouse.down();
+  await page.mouse.move(handleBox.x - 140, handleBox.y - 120, { steps: 5 });
+  await page.mouse.up();
+  const movedBox = await previewBox.boundingBox();
+  assert.ok(movedBox.x < startBox.x - 50 && movedBox.y < startBox.y - 50, "expected PiP window to move when dragged");
+
+  await handle.dblclick({ position: { x: 40, y: 18 } });
+  const resetBox = await previewBox.boundingBox();
+  assert.ok(Math.abs(resetBox.x - startBox.x) < 4, "expected double click to reset PiP corner");
+
+  await page.locator("#toggle-preview-min").click();
+  await page.locator("#preview.is-minimized").waitFor();
+  assert.equal(await page.locator("#preview .preview-body").isVisible(), false);
+  await page.locator("#run").click();
+  await page.locator("#preview:not(.is-minimized)").waitFor();
+  await page.locator("#preview .preview-body").waitFor({ state: "visible" });
+
+  const resizeHandle = page.locator("#preview-resize-handle");
+  const rBox = await resizeHandle.boundingBox();
+  const beforeResizeW = await previewBox.evaluate(node => node.getBoundingClientRect().width);
+  await page.mouse.move(rBox.x + 7, rBox.y + 7);
+  await page.mouse.down();
+  await page.mouse.move(rBox.x + 60, rBox.y + 40, { steps: 4 });
+  await page.mouse.up();
+  const afterResizeW = await previewBox.evaluate(node => node.getBoundingClientRect().width);
+  assert.ok(afterResizeW > beforeResizeW + 20, `expected PiP resize handle to grow width (${beforeResizeW} -> ${afterResizeW})`);
+  await handle.dblclick({ position: { x: 40, y: 18 } });
+
+  await page.locator("#toggle-preview-zoom").click();
+  await page.locator("#preview.is-expanded").waitFor();
+  await page.locator("#preview-backdrop").waitFor({ state: "visible" });
+  await page.keyboard.press("Escape");
+  await page.locator("#preview:not(.is-expanded)").waitFor();
+  await page.locator("#preview-backdrop").waitFor({ state: "hidden" });
+
+  await page.frameLocator("#screen").locator(".ticket").click();
+  await page.locator("#preview.is-expanded").waitFor();
+  assert.match(await page.frameLocator("#screen").locator("#film").innerText(), /末班渡轮/);
+  await page.locator("#preview-backdrop").click({ position: { x: 20, y: 20 } });
+  await page.locator("#preview:not(.is-expanded)").waitFor();
 });

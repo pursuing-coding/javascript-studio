@@ -1,63 +1,371 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fcfcfa"><title>实作手册 · JavaScript 放映室</title>
+  <meta name="theme-color" id="themeColor" content="#f3f6fb"><title>实作手册 · JavaScript 放映室</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23facc15'/><text x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='18' fill='%2314171f'>JS</text></svg>">
+  <script>
+    try {
+      if (localStorage.getItem("pursuing-coding.theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+        document.getElementById("themeColor").content = "#0d0f13";
+      }
+    } catch {}
+  </script>
   <style>
     * { box-sizing: border-box }
     [hidden] { display: none !important }
-    :root { color-scheme: light; --ink: #202a2a; --muted: #52615a; --accent: #255c4c; --rule: #d9dfd9; --paper: #fcfcfa; color: var(--ink); background: var(--paper); font: 16px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif }
-    body { width: min(68rem, calc(100% - clamp(36px, 8vw, 96px))); margin: auto; padding-bottom: 3rem }
-    nav { display: flex; gap: clamp(.85rem,3vw,2rem); align-items: center; border-bottom: 1px solid var(--rule); min-height: 3.75rem }
-    nav a { display: inline-flex; align-items: center; color: var(--muted); font-size: .86rem; padding: .35rem .45rem; border-radius: 4px; min-height: 40px }
-    nav a:first-child { margin-right: auto; padding-left: 0 }
-    body:has(#first-page:target) nav a[href="#first-page"], body:not(:has(#first-page:target)) nav a[href="#brief"] { color: var(--accent); background: #edf2ee; font-weight: 600 }
-    #first-page:not(:target), body:has(#first-page:target) #brief { display: none }
-    a, summary { color: var(--accent) }
-    a { text-decoration: none }
+    :root {
+      color-scheme: light;
+      --ink: #14171f;
+      --muted: #646d7a;
+      --accent: #0071e3;
+      --accent-soft: rgba(0, 113, 227, 0.085);
+      --rule: rgba(15, 23, 42, 0.09);
+      --paper: #f3f6fb;
+      --field: #ffffff;
+      --soft: #f2f5fa;
+      --code-bg: rgba(0, 113, 227, 0.075);
+      --code-ink: #0058b3;
+      --ok: #1f8a4c;
+      --ok-soft: rgba(31, 138, 76, 0.10);
+      --body-text: #374151;
+      --bar-glass: rgba(255, 255, 255, 0.62);
+      --card-glass: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.56) 100%);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --inset-glass: rgba(242, 246, 254, 0.58);
+      --pill-glass: rgba(255, 255, 255, 0.64);
+      --tok-kw: #7c3aed;
+      --tok-bi: #0071e3;
+      --tok-fn: #0369a1;
+      --tok-str: #15803d;
+      --tok-num: #c2410c;
+      --tok-com: #8a97aa;
+      --scrollbar: rgba(0, 113, 227, 0.18);
+      --scrollbar-hover: rgba(0, 113, 227, 0.38);
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #f1f4f9;
+      --muted: #8b94a3;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --rule: rgba(255, 255, 255, 0.10);
+      --paper: #0d0f13;
+      --field: #161920;
+      --soft: #1d212b;
+      --code-bg: rgba(88, 166, 255, 0.12);
+      --code-ink: #93c5fd;
+      --ok: #30d158;
+      --ok-soft: rgba(48, 209, 88, 0.14);
+      --body-text: #cbd5e1;
+      --bar-glass: rgba(14, 18, 28, 0.66);
+      --card-glass: linear-gradient(155deg, rgba(26, 32, 46, 0.66) 0%, rgba(16, 20, 31, 0.56) 100%);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --inset-glass: rgba(10, 14, 22, 0.50);
+      --pill-glass: rgba(255, 255, 255, 0.062);
+      --tok-kw: #c084fc;
+      --tok-bi: #58a6ff;
+      --tok-fn: #7dd3fc;
+      --tok-str: #4ade80;
+      --tok-num: #fb923c;
+      --tok-com: #6e7b8f;
+      --scrollbar: rgba(88, 166, 255, 0.20);
+      --scrollbar-hover: rgba(88, 166, 255, 0.40);
+    }
+
+    html.is-theme-switching *,
+    html.is-theme-switching *::before,
+    html.is-theme-switching *::after { transition: none !important }
+    html.is-theme-fading *,
+    html.is-theme-fading *::before,
+    html.is-theme-fading *::after {
+      transition: background-color 220ms cubic-bezier(.22,1,.36,1), color 220ms cubic-bezier(.22,1,.36,1), border-color 220ms cubic-bezier(.22,1,.36,1) !important;
+    }
+    ::view-transition-old(root), ::view-transition-new(root) {
+      animation-duration: 240ms;
+      animation-timing-function: cubic-bezier(.22,1,.36,1);
+    }
+
+    @supports (-moz-appearance: none) {
+      * { scrollbar-width: thin; scrollbar-color: transparent transparent }
+      *:hover { scrollbar-color: var(--scrollbar) transparent }
+    }
+    *::-webkit-scrollbar { width: 5px; height: 5px }
+    *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; margin-block: 6px }
+    *::-webkit-scrollbar-thumb { border: 1px solid transparent; border-radius: 999px; background: transparent; background-clip: padding-box }
+    *:hover::-webkit-scrollbar-thumb { background: var(--scrollbar); background-clip: padding-box }
+    *::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); background-clip: padding-box }
+
+    body {
+      margin: 0; min-height: 100dvh; padding-bottom: 3.5rem;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px),
+        radial-gradient(ellipse 62% 54% at 12% 4%, rgba(56, 139, 253, 0.24), transparent 62%),
+        radial-gradient(ellipse 54% 48% at 88% 10%, rgba(251, 146, 60, 0.19), transparent 60%),
+        radial-gradient(ellipse 48% 46% at 36% 52%, rgba(129, 140, 248, 0.15), transparent 64%),
+        radial-gradient(ellipse 46% 48% at 72% 62%, rgba(56, 189, 248, 0.15), transparent 62%),
+        radial-gradient(ellipse 58% 52% at 14% 98%, rgba(167, 139, 250, 0.19), transparent 64%),
+        radial-gradient(ellipse 50% 46% at 88% 96%, rgba(14, 165, 233, 0.17), transparent 60%),
+        linear-gradient(155deg, #ebf2fc 0%, #f3effa 48%, #e8f3fb 100%);
+      background-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      background-attachment: fixed;
+    }
+    :root[data-theme="dark"] body {
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.058) 1px, transparent 1px),
+        radial-gradient(ellipse 60% 52% at 12% 2%, rgba(56, 139, 253, 0.28), transparent 62%),
+        radial-gradient(ellipse 50% 46% at 88% 8%, rgba(245, 158, 11, 0.17), transparent 60%),
+        radial-gradient(ellipse 48% 46% at 34% 52%, rgba(139, 92, 246, 0.17), transparent 64%),
+        radial-gradient(ellipse 46% 46% at 74% 62%, rgba(14, 165, 233, 0.17), transparent 62%),
+        radial-gradient(ellipse 58% 52% at 14% 98%, rgba(124, 58, 237, 0.20), transparent 64%),
+        radial-gradient(ellipse 50% 46% at 88% 96%, rgba(14, 165, 233, 0.18), transparent 60%),
+        linear-gradient(155deg, #090d15 0%, #0d101b 48%, #080f18 100%);
+      background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      background-attachment: fixed;
+    }
+    a { color: var(--accent); text-decoration: none }
     a:hover { color: var(--ink) }
-    :where(a, summary, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
-    section[id] { scroll-margin-top: 6rem }
-    .briefing { margin-block: clamp(1.4rem,4vh,2.5rem) clamp(1.4rem,3vh,2rem) }
-    h1 { margin: 0 0 .55rem; font-size: clamp(1.6rem,3vw,2.15rem); font-weight: 580; letter-spacing: -.02em; line-height: 1.35 }
-    p { margin: .45rem 0 .8rem; color: #384b42; text-wrap: pretty; overflow-wrap: anywhere }
-    .briefing p { max-width: 45em; font-size: 1.02rem }
-    h2 { margin: 0 0 .55rem; font-size: 1.12rem; font-weight: 610 }
-    h3 { margin: 1.15rem 0 .35rem; font-size: 1rem; font-weight: 600 }
-    .spread { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: clamp(2rem,5vw,5rem); align-items: start }
-    .work, .verification { min-width: 0; padding-top: 1rem; border-top: 1px solid #9faea4 }
-    .note-label { display: block; margin: .85rem 0 .25rem; font-size: .85rem; color: var(--muted) }
-    textarea { display: block; width: 100%; min-height: 5rem; resize: vertical; padding: .65rem .8rem; font: inherit; font-size: 16px; line-height: 1.5; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 5px }
-    textarea:focus { outline: none; border-color: var(--accent) }
-    textarea::placeholder { color: #66756c }
-    .work > h3 { margin-top: 1.3rem }
-    details { border-top: 1px solid var(--rule); margin-top: .6rem }
-    .help { margin-top: 1rem }
-    .help > details { margin: 0 }
-    summary { cursor: pointer; padding-block: .7rem; font-size: .9rem; font-weight: 550 }
-    details p { font-size: .92rem }
-    code, kbd { font: .9em/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; color: #28554c }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: .45rem 0 .85rem; padding: .8rem 1rem; background: #f0f4ef; border-radius: 5px }
-    .check-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem }
-    .check-heading output { font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--accent) }
-    .verification > p { margin-top: 0; font-size: .88rem; color: var(--muted) }
-    .case { display: flex; align-items: flex-start; gap: .7rem; padding: .65rem .18rem; border-top: 1px solid var(--rule); cursor: pointer }
+    :focus-visible { outline: none }
+    html.is-keyboard-nav :where(a, summary, input, textarea, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+    /* Sticky Editorial Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20; height: 54px;
+      border-bottom: 1px solid color-mix(in srgb, var(--rule) 85%, transparent);
+      background: var(--bar-glass);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+    }
+    :root[data-theme="dark"] .topbar {
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    }
+    nav {
+      width: min(1160px, calc(100% - 40px)); height: 100%; margin-inline: auto;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      white-space: nowrap; font-size: 13.5px; font-weight: 500; letter-spacing: .04em; color: var(--muted);
+    }
+    .brand-mark {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 7px; flex: none;
+      background: linear-gradient(145deg, #fde047 0%, #f59e0b 100%);
+      border: 1px solid rgba(180, 83, 9, 0.18);
+      color: #14171f; font: 750 11.5px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif; letter-spacing: -.03em;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .brand i { color: var(--ink); font: italic 600 22px/1 Georgia, "Times New Roman", serif; letter-spacing: -.025em }
+    .sep { width: 1px; height: 16px; background: var(--rule); flex: none }
+    .nav-back {
+      display: inline-flex; align-items: center; min-height: 34px; padding: 0 8px; border-radius: 6px;
+      font-size: 13px; color: var(--muted); white-space: nowrap;
+      transition: background-color .14s ease, color .14s ease;
+    }
+    .nav-back:hover { background: var(--soft); color: var(--ink) }
+
+    .tabs {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 2px;
+      padding: 3px; border-radius: 9px; background: var(--inset-glass); border: 1px solid var(--rule);
+    }
+    .tabs a {
+      display: inline-flex; align-items: center; min-height: 28px; padding: 0 11px; border-radius: 6px;
+      font-size: 12.5px; font-weight: 500; color: var(--muted); white-space: nowrap;
+      transition: background-color .14s ease, color .14s ease;
+    }
+    .tabs a:hover { color: var(--ink) }
+    body:has(#first-page:target) .tabs a[href="#first-page"],
+    body:not(:has(#first-page:target)) .tabs a[href="#brief"] {
+      background: var(--field); color: var(--accent); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(20, 28, 24, 0.06);
+    }
+
+    .theme-btn {
+      width: 34px; height: 34px; padding: 0; border-radius: 6px;
+      border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex: none;
+      transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+    }
+    .theme-btn:hover { background: var(--soft); border-color: var(--rule); color: var(--ink) }
+    .icon-moon { display: none }
+    :root[data-theme="light"] .icon-sun { display: none }
+    :root[data-theme="light"] .icon-moon { display: block }
+
+    #first-page:not(:target), body:has(#first-page:target) #brief { display: none }
+
+    main { width: min(1160px, calc(100% - 40px)); margin-inline: auto }
+    section[id] { scroll-margin-top: 4.5rem }
+    .briefing { margin-block: clamp(20px, 3vh, 30px) clamp(18px, 2.5vh, 24px) }
+    h1 { margin: 0 0 8px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 600; letter-spacing: -.01em; line-height: 1.3 }
+    p { margin: 0 0 12px; color: var(--body-text); text-wrap: pretty; overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.72 }
+    .briefing p { max-width: 52em; font-size: 15px; margin-bottom: 0 }
+
+    .spread { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 20px; align-items: start }
+    .work, .verification {
+      min-width: 0; padding: 24px 26px;
+      background: var(--card-glass);
+      backdrop-filter: blur(24px) saturate(175%);
+      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      border: 1px solid var(--glass-border); border-radius: 16px;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.065), 0 18px 42px -14px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+    :root[data-theme="dark"] .work, :root[data-theme="dark"] .verification {
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.32), 0 20px 48px -14px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+    }
+    h2 { margin: 0 0 10px; font-size: 17px; font-weight: 600; color: var(--ink) }
+    h3 { margin: 18px 0 8px; font-size: 14.5px; font-weight: 600; color: var(--ink) }
+
+    .note-label { display: block; margin: 14px 0 6px; font-size: 12.5px; font-weight: 560; color: var(--muted) }
+    textarea {
+      display: block; width: 100%; min-height: 88px; resize: vertical; padding: 10px 12px;
+      font: inherit; font-size: 14.5px; line-height: 1.6; color: var(--ink);
+      background: var(--inset-glass); border: 1px solid var(--rule); border-radius: 10px;
+      transition: border-color .14s ease, box-shadow .14s ease;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
+    textarea::placeholder { color: var(--muted); opacity: .72 }
+
+    .help { margin-top: 16px; border-top: 1px solid var(--rule) }
+    details { border-bottom: 1px solid var(--rule) }
+    .verification details { border-top: 1px solid var(--rule); border-bottom: 0; margin-top: 12px }
+    summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 42px; padding: 8px 2px; cursor: pointer;
+      color: var(--ink); font-size: 13.5px; font-weight: 550; list-style: none;
+      transition: color .14s ease;
+    }
+    summary::-webkit-details-marker { display: none }
+    summary:hover, details[open] > summary { color: var(--accent) }
+    summary::after {
+      content: ""; flex: none; width: 6px; height: 6px;
+      border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+      transform: translateY(-2px) rotate(45deg); color: var(--muted);
+      transition: transform .16s ease;
+    }
+    details[open] > summary::after { transform: translateY(2px) rotate(225deg) }
+    details p { font-size: 13.5px; line-height: 1.7 }
+
+    code:not(pre code) {
+      padding: 0.1em 0.4em; border-radius: 5px;
+      background: var(--code-bg); color: var(--code-ink);
+      font: .86em/1.45 "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere;
+    }
+    kbd { font: .86em/1.45 "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace; color: var(--code-ink) }
+    .code-shell {
+      position: relative; margin: 6px 0 14px;
+      border-radius: 12px; border: 1px solid var(--rule); background: var(--inset-glass); overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+    :root[data-theme="dark"] .code-shell { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) }
+    .code-shell-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px 6px 14px; border-bottom: 1px solid var(--rule);
+      background: var(--pill-glass);
+      font: 500 11.5px/1.2 "SF Mono", ui-monospace, monospace; color: var(--muted);
+    }
+    .snippet-copy {
+      min-height: 24px; padding: 0 9px; border-radius: 6px; cursor: pointer;
+      border: 1px solid var(--rule); background: var(--field);
+      color: var(--muted); font: 500 11.5px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      transition: background-color .14s ease, color .14s ease, border-color .14s ease;
+    }
+    .snippet-copy:hover { background: var(--paper); color: var(--ink) }
+    .snippet-copy.copied {
+      color: var(--ok); background: var(--ok-soft);
+      border-color: color-mix(in srgb, var(--ok) 38%, var(--rule));
+    }
+    pre {
+      white-space: pre; overflow-x: auto;
+      margin: 6px 0 12px; padding: 13px 16px; background: var(--soft); border: 1px solid var(--rule); border-radius: 10px;
+    }
+    .code-shell pre { margin: 0; border: 0; border-radius: 0; background: transparent }
+    pre code { color: var(--ink); font: 13.5px/1.72 "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace; font-variant-ligatures: none }
+    .tok-kw { color: var(--tok-kw); font-weight: 560 }
+    .tok-bi { color: var(--tok-bi) }
+    .tok-fn { color: var(--tok-fn) }
+    .tok-str { color: var(--tok-str) }
+    .tok-num { color: var(--tok-num) }
+    .tok-com { color: var(--tok-com); font-style: italic }
+
+    .check-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px }
+    .check-heading h2 { margin: 0 }
+    .check-heading output {
+      padding: 2px 10px; border-radius: 999px; background: var(--accent-soft);
+      font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent);
+      transition: background-color .16s ease, color .16s ease;
+    }
+    .check-heading output.is-complete {
+      background: var(--ok-soft); color: var(--ok);
+    }
+    .verification > p { font-size: 13px; color: var(--muted); margin-bottom: 12px }
+    .case {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 11px 12px; margin-bottom: 7px;
+      border: 1px solid var(--rule); border-radius: 11px; background: var(--pill-glass);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68);
+      cursor: pointer; transition: border-color .14s ease, background-color .14s ease;
+    }
+    :root[data-theme="dark"] .case { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) }
+    .case:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--rule)) }
+    .case:has(input:checked) { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 34%, transparent) }
     .case strong, .case small { display: block }
-    .case strong { font-size: .94rem; font-weight: 550 }
-    .case small { font-size: .85rem; color: var(--muted) }
-    .case input { accent-color: var(--accent); flex: none; width: 1rem; height: 1rem; margin: .27rem 0 0 }
-    .handoff { display: inline-flex; min-height: 44px; align-items: center; margin-top: .65rem; font-size: .92rem }
-    .storage-note { color: var(--muted); font-size: .85rem }
-    @media (max-width: 760px) {
-      body { max-width: 38rem }
-      nav { min-height: 3rem }
-      .spread { grid-template-columns: minmax(0,1fr); gap: 1.5rem }
-      .briefing p { font-size: .96rem }
+    .case strong { font-size: 13.5px; font-weight: 560; color: var(--ink) }
+    .case small { font-size: 12.5px; color: var(--muted); margin-top: 2px }
+    .case input { accent-color: var(--accent); flex: none; width: 16px; height: 16px; margin: 3px 0 0; cursor: pointer }
+
+    .verification > p:last-of-type { margin-top: 12px; margin-bottom: 0 }
+    .handoff {
+      display: inline-flex; min-height: 36px; align-items: center; margin-top: 12px; padding: 0 14px;
+      border-radius: 7px; background: var(--accent-soft); color: var(--accent);
+      font-size: 13.5px; font-weight: 560;
+    }
+    .handoff:hover { background: var(--accent); color: #fff }
+    :root[data-theme="dark"] .handoff:hover { background: #0a84ff; color: #fff }
+    .storage-note { color: var(--muted); font-size: 13px; margin-top: 16px }
+
+    @media (max-width: 820px) {
+      .spread { grid-template-columns: minmax(0, 1fr); gap: 16px }
+      .work, .verification { padding: 18px 20px; border-radius: 10px }
+    }
+    @media (max-width: 600px) {
+      nav, main { width: calc(100% - 28px) }
+      .topbar { height: 52px }
+      nav { gap: 6px }
+      .brand, .sep { display: none }
+      .nav-back { margin-right: auto; padding-left: 0; font-size: 12.5px }
+      .tabs a { padding: 0 9px; font-size: 12px }
+      .work, .verification { padding: 16px }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important }
     }
   </style>
 </head>
 <body>
-  <nav aria-label="实作导航"><a href="./index.html">← 返回放映室</a><a href="#first-page">中途实作</a><a href="#brief">结课验收</a></nav>
+  <header class="topbar">
+    <nav aria-label="实作导航">
+      <span class="brand"><span class="brand-mark" aria-hidden="true">JS</span><i lang="en">JavaScript</i> 放映室</span>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="nav-back" href="./index.html">← 返回放映室</a>
+      <div class="tabs">
+        <a href="#first-page">中途实作</a>
+        <a href="#brief">结课验收</a>
+      </div>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </nav>
+  </header>
   <main>
     <section id="first-page" aria-labelledby="vote-title">
       <header class="briefing">
@@ -108,12 +416,18 @@ function dim() {
   brightness = brightness - 1;
 }</code></pre>
               <p>连续调用两次 <code>dim()</code> 后亮度是 8。试着把第一行挪进函数，每次调用都会重新从 10 开始。回到投票牌，检查初始化写在哪里。</p>
-              <p>想一想两种写法的用途。<code>a === b</code> 检查两数是否相同，<code>a > b</code> 检查前者是否较大。用纸上的两组票数先算一遍，再决定页面要写哪句话。</p>
+              <p>想一想两种比较的用途：<code>a === b</code> 检查两数是否相同，<code>a &gt; b</code> 检查前者是否较大。需要分三种情况（第一部领先、第二部领先、平票）更新文字时，可以用 <code>if / else if / else</code> 串联判断：</p>
+              <pre><code>if (a &gt; b) {
+  status.textContent = "A 领先";
+} else if (b &gt; a) {
+  status.textContent = "B 领先";
+} else {
+  status.textContent = "当前平票";
+}</code></pre>
             </details>
             <details><summary>按钮能看到，点击没反应？</summary>
               <p>做一次可还原的排错练习。把 HTML 里按钮的 <code>id="switch"</code> 改成 <code>id="bell"</code>，保留原来的脚本，保存并刷新。按钮还在，点击却失效了。</p>
-              <p>在 Mac 的 Safari 中，先到“设置”的“高级”页启用网页开发者功能，再回到练习页面按 <kbd>⌥⌘C</kbd> 打开控制台。<a href="https://webkit.org/web-inspector/enabling-web-inspector/">WebKit 设置说明 ↗</a></p>
-              <p>打开浏览器开发者工具的控制台，读第一条红色错误。在控制台输入下面两行，每行按一次回车。第一次应得到 <code>null</code>，第二次能找到按钮。这样就定位到了脚本查找按钮的那一行。</p>
+              <p>打开浏览器开发者工具的控制台（Chrome / Edge 可按 <kbd>F12</kbd> 或 <kbd>⌥⌘J</kbd> / <kbd>Ctrl+Shift+I</kbd>；Mac 的 Safari 先在“设置 › 高级”启用开发者功能，再按 <kbd>⌥⌘C</kbd>。<a href="https://webkit.org/web-inspector/enabling-web-inspector/">WebKit 设置说明 ↗</a>），读第一条红色错误。在控制台输入下面两行，每行按一次回车。第一次应得到 <code>null</code>，第二次能找到按钮。这样就定位到了脚本查找按钮的那一行。</p>
               <pre><code>document.getElementById("switch")
 document.getElementById("bell")</code></pre>
               <p>让脚本和 HTML 使用同一个名字，刷新后再点。若查找能得到按钮但点灯仍失败，在点击函数的第一行临时加上 <code>console.log("收到点击");</code>。每点一次出现一条记录，说明事件已经接通，接下来查写入灯状态的那一行。验证后删掉日志。</p>
@@ -149,14 +463,14 @@ document.getElementById("bell")</code></pre>
               <p>若浏览器限制直接打开文件时的存储，可以在装有 Python 3 的电脑上，从项目文件夹打开终端，运行 <code>python3 -m http.server 8000 --bind 127.0.0.1</code>，再访问 <code>http://127.0.0.1:8000/</code>。之后在同一个地址测试刷新。</p>
             </details>
             <details><summary>刷新后能显示 2，为什么下一次点击却回到 1？</summary>
-              <p>显示区可能读到了存档，负责加一的变量却仍从 0 开始。假如你的变量叫 <code>score</code>，在点击函数第一行临时加上 <code>console.log(score, typeof score);</code>。刷新后点一次，看看它是数字 0、数字 2，还是字符串 "2"。后一个输出会告诉你它的类型。</p>
+              <p>显示区可能读到了存档，负责加一的变量却仍从 0 开始。假如你的变量叫 <code>score</code>，在点击函数第一行临时加上 <code>console.log(score, typeof score);</code>。刷新后点一次，看看它是数字 <code>0</code>、数字 <code>2</code>，还是字符串 <code>"2"</code>。后一个输出会告诉你它的类型。</p>
               <p>把初始化、每次点击后的计算和显示各走一遍，确认它们都用同一个人数。用原来出错的顺序复测：数到 2，刷新，再点一次，结果应为 3。</p>
             </details>
             <details><summary>怎样留下可以反复运行的检查？</summary>
               <p>把“给定当前人数和一次变动，算出下一人数”单独写成一个函数。按钮负责接收点击，计算函数可以直接用数字来试。假设你把它命名为 <code>nextCount</code>，下面两句就能在改代码后反复运行。</p>
               <pre><code>console.assert(nextCount(0, -1) === 0, "空场撤回");
 console.assert(nextCount(2, 1) === 3, "最后一个位置");</code></pre>
-              <p>自己再写一条检查满员后入场的断言。临时去掉上限，确认这条断言会报错，再把上限恢复。数值检查通过后，仍要亲手刷新页面，验证保存和恢复也已接通。</p>
+              <p>把这两行临时放到 <code>app.js</code> 末尾，或在浏览器开发者工具的控制台中直接运行；条件为真时保持静默，失败时会打印红色报错。自己再写一条检查满员后入场的断言。临时去掉上限，确认这条断言会报错，再把上限恢复。数值检查通过后，仍要亲手刷新页面，验证保存和恢复也已接通。</p>
             </details>
           </div>
         </div>
@@ -185,11 +499,22 @@ console.assert(nextCount(2, 1) === 3, "最后一个位置");</code></pre>
     const fields = [plan, ...checks];
     const notice = document.getElementById("storage-note");
 
+    document.addEventListener("keydown", event => {
+      if (event.key === "Tab" || event.key === "Escape" || event.key.startsWith("Arrow")) {
+        document.documentElement.classList.add("is-keyboard-nav");
+      }
+    }, true);
+    document.addEventListener("pointerdown", () => {
+      document.documentElement.classList.remove("is-keyboard-nav");
+    }, true);
+
     function updateCounts() {
       for (const group of document.querySelectorAll(".verification")) {
         const total = group.querySelectorAll("input").length;
         const done = group.querySelectorAll("input:checked").length;
-        group.querySelector("output").textContent = "自验 " + done + " / " + total;
+        const out = group.querySelector("output");
+        out.textContent = "自验 " + done + " / " + total;
+        out.classList.toggle("is-complete", total > 0 && done === total);
       }
     }
     function restore() {
@@ -222,6 +547,119 @@ console.assert(nextCount(2, 1) === 3, "最后一个位置");</code></pre>
     restore();
     markCurrentPage();
     window.addEventListener("hashchange", markCurrentPage);
+
+    let themeFadeTimer;
+    function applyTheme(next) {
+      document.documentElement.dataset.theme = next;
+      const meta = document.getElementById("themeColor");
+      if (meta) meta.content = next === "dark" ? "#0d0f13" : "#f3f6fb";
+      const btn = document.getElementById("theme-toggle");
+      if (btn) {
+        btn.setAttribute("aria-pressed", String(next === "dark"));
+        btn.setAttribute("aria-label", next === "dark" ? "切换浅色模式" : "切换暗色模式");
+      }
+    }
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+
+    // Self-contained syntax highlight + copy bar for workbook snippets
+    (() => {
+      const kw = new Set(["const","let","var","function","return","if","else","for","of","in","try","catch","true","false","null","undefined"]);
+      const bi = new Set(["document","window","console","Math","Number","String","Array","JSON","localStorage"]);
+      const tokRe = /\/\/[^\n]*|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b/g;
+      const tagRe = /<\/?[a-z!][\w-]*(?:\s+[\w-]+(?:=(?:"[^"]*"|'[^']*'))?)*\s*\/?>/gi;
+      const attrRe = /(\s+)([\w-]+)(=)("[^"]*"|'[^']*')/g;
+      const esc = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+      const colorJS = src => {
+        let html = "", last = 0;
+        for (const m of src.matchAll(tokRe)) {
+          const t = m[0], end = m.index + t.length;
+          if (m.index > last) html += esc(src.slice(last, m.index));
+          const afterDot = m.index > 0 && src[m.index - 1] === ".";
+          if (t.startsWith("//")) html += `<span class="tok-com">${esc(t)}</span>`;
+          else if (t[0] === '"' || t[0] === "'") html += `<span class="tok-str">${esc(t)}</span>`;
+          else if (/^\d/.test(t)) html += `<span class="tok-num">${esc(t)}</span>`;
+          else if (!afterDot && kw.has(t)) html += `<span class="tok-kw">${esc(t)}</span>`;
+          else if (!afterDot && bi.has(t)) html += `<span class="tok-bi">${esc(t)}</span>`;
+          else if (src[end] === "(") html += `<span class="tok-fn">${esc(t)}</span>`;
+          else html += esc(t);
+          last = end;
+        }
+        return html + esc(src.slice(last));
+      };
+      const colorHTML = src => {
+        let html = "", last = 0;
+        for (const m of src.matchAll(tagRe)) {
+          if (m.index > last) html += esc(src.slice(last, m.index));
+          const tm = m[0].match(/^(<\/?)([a-z!][\w-]*)([\s\S]*?)(\/?>)$/i);
+          if (tm) {
+            const attrs = tm[3].replace(attrRe, (_, ws, a, eq, v) =>
+              `${ws}<span class="tok-bi">${esc(a)}</span>${eq}<span class="tok-str">${esc(v)}</span>`);
+            html += `<span class="tok-com">${esc(tm[1])}</span><span class="tok-kw">${esc(tm[2])}</span>${attrs}<span class="tok-com">${esc(tm[4])}</span>`;
+          } else html += esc(m[0]);
+          last = m.index + m[0].length;
+        }
+        return html + esc(src.slice(last));
+      };
+      for (const pre of document.querySelectorAll("pre")) {
+        const codeEl = pre.querySelector("code");
+        if (!codeEl) continue;
+        const raw = codeEl.textContent || "";
+        const isHtml = codeEl.id === "lamp-html" || /^\s*<!doctype|^\s*<[a-z]/i.test(raw);
+        codeEl.innerHTML = isHtml ? colorHTML(raw) : colorJS(raw);
+        const shell = document.createElement("div");
+        shell.className = "code-shell";
+        const bar = document.createElement("div");
+        bar.className = "code-shell-bar";
+        const lang = document.createElement("span");
+        lang.textContent = isHtml ? "HTML" : "JavaScript";
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "snippet-copy";
+        copyBtn.textContent = "复制";
+        copyBtn.addEventListener("click", async () => {
+          let ok = false;
+          try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(raw); ok = true; } } catch {}
+          if (!ok) {
+            try {
+              const ta = document.createElement("textarea");
+              ta.value = raw; ta.style.position = "fixed"; ta.style.opacity = "0";
+              document.body.append(ta); ta.select(); ok = document.execCommand("copy"); ta.remove();
+            } catch {}
+          }
+          copyBtn.textContent = ok ? "已复制" : "失败";
+          copyBtn.classList.toggle("copied", ok);
+          clearTimeout(copyBtn._t);
+          copyBtn._t = setTimeout(() => { copyBtn.textContent = "复制"; copyBtn.classList.remove("copied"); }, 1400);
+        });
+        bar.append(lang, copyBtn);
+        pre.parentNode.insertBefore(shell, pre);
+        shell.append(bar, pre);
+      }
+    })();
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      const persist = () => {
+        applyTheme(next);
+        try { localStorage.setItem("pursuing-coding.theme", next); } catch {}
+      };
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (typeof document.startViewTransition === "function" && !reduced) {
+        document.documentElement.classList.add("is-theme-switching");
+        document.startViewTransition(() => persist()).finished.finally(() => {
+          document.documentElement.classList.remove("is-theme-switching");
+        });
+        return;
+      }
+      document.documentElement.classList.add("is-theme-fading");
+      clearTimeout(themeFadeTimer);
+      persist();
+      themeFadeTimer = setTimeout(() => document.documentElement.classList.remove("is-theme-fading"), 240);
+    });
+    window.addEventListener("storage", event => {
+      if (event.key === "pursuing-coding.theme") {
+        applyTheme(event.newValue === "dark" ? "dark" : "light");
+      }
+    });
     if (location.protocol === "file:") {
       document.querySelector('nav a[href="./index.html"]').textContent = "← 返回售票窗口";
     }
