@@ -2,13 +2,13 @@
 <html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" id="themeColor" content="#f3f6fb"><title>实作手册 · JavaScript 放映室</title>
+  <meta name="theme-color" id="themeColor" content="#f3f1fb"><title>实作手册 · JavaScript 放映室</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23facc15'/><text x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='18' fill='%2314171f'>JS</text></svg>">
   <script>
     try {
       if (localStorage.getItem("pursuing-coding.theme") === "dark") {
         document.documentElement.dataset.theme = "dark";
-        document.getElementById("themeColor").content = "#0d0f13";
+        document.getElementById("themeColor").content = "#0b0d16";
       }
     } catch {}
   </script>
@@ -22,7 +22,7 @@
       --accent: #0071e3;
       --accent-soft: rgba(0, 113, 227, 0.085);
       --rule: rgba(15, 23, 42, 0.09);
-      --paper: #f3f6fb;
+      --paper: #f3f1fb;
       --field: #ffffff;
       --soft: #f2f5fa;
       --code-bg: rgba(0, 113, 227, 0.075);
@@ -30,11 +30,11 @@
       --ok: #1f8a4c;
       --ok-soft: rgba(31, 138, 76, 0.10);
       --body-text: #374151;
-      --bar-glass: rgba(255, 255, 255, 0.62);
-      --card-glass: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.56) 100%);
-      --glass-border: rgba(255, 255, 255, 0.78);
-      --inset-glass: rgba(242, 246, 254, 0.58);
-      --pill-glass: rgba(255, 255, 255, 0.64);
+      --bar-glass: rgba(255, 255, 255, 0.56);
+      --card-glass: linear-gradient(155deg, rgba(255, 255, 255, 0.68) 0%, rgba(252, 251, 255, 0.50) 100%);
+      --glass-border: rgba(255, 255, 255, 0.86);
+      --inset-glass: rgba(244, 247, 255, 0.54);
+      --pill-glass: rgba(255, 255, 255, 0.66);
       --tok-kw: #7c3aed;
       --tok-bi: #0071e3;
       --tok-fn: #0369a1;
@@ -56,19 +56,19 @@
       --accent: #58a6ff;
       --accent-soft: rgba(88, 166, 255, 0.14);
       --rule: rgba(255, 255, 255, 0.10);
-      --paper: #0d0f13;
-      --field: #161920;
-      --soft: #1d212b;
+      --paper: #0b0d16;
+      --field: #161924;
+      --soft: #1d2230;
       --code-bg: rgba(88, 166, 255, 0.12);
       --code-ink: #93c5fd;
       --ok: #30d158;
       --ok-soft: rgba(48, 209, 88, 0.14);
       --body-text: #cbd5e1;
-      --bar-glass: rgba(14, 18, 28, 0.66);
-      --card-glass: linear-gradient(155deg, rgba(26, 32, 46, 0.66) 0%, rgba(16, 20, 31, 0.56) 100%);
-      --glass-border: rgba(255, 255, 255, 0.13);
-      --inset-glass: rgba(10, 14, 22, 0.50);
-      --pill-glass: rgba(255, 255, 255, 0.062);
+      --bar-glass: rgba(14, 17, 30, 0.58);
+      --card-glass: linear-gradient(155deg, rgba(28, 33, 52, 0.58) 0%, rgba(16, 19, 32, 0.48) 100%);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --inset-glass: rgba(12, 15, 27, 0.44);
+      --pill-glass: rgba(255, 255, 255, 0.075);
       --tok-kw: #c084fc;
       --tok-bi: #58a6ff;
       --tok-fn: #7dd3fc;
@@ -92,42 +92,35 @@
       animation-timing-function: cubic-bezier(.22,1,.36,1);
     }
 
-    @supports (-moz-appearance: none) {
-      * { scrollbar-width: thin; scrollbar-color: transparent transparent }
-      *:hover { scrollbar-color: var(--scrollbar) transparent }
-    }
-    *::-webkit-scrollbar { width: 5px; height: 5px }
-    *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; margin-block: 6px }
-    *::-webkit-scrollbar-thumb { border: 1px solid transparent; border-radius: 999px; background: transparent; background-clip: padding-box }
-    *:hover::-webkit-scrollbar-thumb { background: var(--scrollbar); background-clip: padding-box }
-    *::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); background-clip: padding-box }
+    * { scrollbar-width: none }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0 }
 
     body {
       margin: 0; min-height: 100dvh; padding-bottom: 3.5rem;
       background-color: var(--paper);
       background-image:
-        radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px),
-        radial-gradient(ellipse 62% 54% at 12% 4%, rgba(56, 139, 253, 0.24), transparent 62%),
-        radial-gradient(ellipse 54% 48% at 88% 10%, rgba(251, 146, 60, 0.19), transparent 60%),
-        radial-gradient(ellipse 48% 46% at 36% 52%, rgba(129, 140, 248, 0.15), transparent 64%),
-        radial-gradient(ellipse 46% 48% at 72% 62%, rgba(56, 189, 248, 0.15), transparent 62%),
-        radial-gradient(ellipse 58% 52% at 14% 98%, rgba(167, 139, 250, 0.19), transparent 64%),
-        radial-gradient(ellipse 50% 46% at 88% 96%, rgba(14, 165, 233, 0.17), transparent 60%),
-        linear-gradient(155deg, #ebf2fc 0%, #f3effa 48%, #e8f3fb 100%);
+        radial-gradient(rgba(32, 24, 58, 0.052) 1px, transparent 1px),
+        radial-gradient(ellipse 62% 54% at 88% 4%, rgba(251, 191, 36, 0.24), transparent 62%),
+        radial-gradient(ellipse 56% 48% at 10% 8%, rgba(244, 114, 182, 0.20), transparent 60%),
+        radial-gradient(ellipse 50% 48% at 34% 52%, rgba(129, 140, 248, 0.19), transparent 64%),
+        radial-gradient(ellipse 46% 46% at 74% 58%, rgba(56, 189, 248, 0.16), transparent 62%),
+        radial-gradient(ellipse 56% 52% at 14% 96%, rgba(251, 146, 60, 0.19), transparent 64%),
+        radial-gradient(ellipse 54% 48% at 88% 96%, rgba(99, 102, 241, 0.22), transparent 62%),
+        linear-gradient(155deg, #f3f1fb 0%, #f8f2f6 48%, #edf3fc 100%);
       background-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
       background-attachment: fixed;
     }
     :root[data-theme="dark"] body {
       background-color: var(--paper);
       background-image:
-        radial-gradient(rgba(255, 255, 255, 0.058) 1px, transparent 1px),
-        radial-gradient(ellipse 60% 52% at 12% 2%, rgba(56, 139, 253, 0.28), transparent 62%),
-        radial-gradient(ellipse 50% 46% at 88% 8%, rgba(245, 158, 11, 0.17), transparent 60%),
-        radial-gradient(ellipse 48% 46% at 34% 52%, rgba(139, 92, 246, 0.17), transparent 64%),
-        radial-gradient(ellipse 46% 46% at 74% 62%, rgba(14, 165, 233, 0.17), transparent 62%),
-        radial-gradient(ellipse 58% 52% at 14% 98%, rgba(124, 58, 237, 0.20), transparent 64%),
-        radial-gradient(ellipse 50% 46% at 88% 96%, rgba(14, 165, 233, 0.18), transparent 60%),
-        linear-gradient(155deg, #090d15 0%, #0d101b 48%, #080f18 100%);
+        radial-gradient(rgba(255, 255, 255, 0.052) 1px, transparent 1px),
+        radial-gradient(ellipse 58% 50% at 88% 4%, rgba(245, 158, 11, 0.22), transparent 60%),
+        radial-gradient(ellipse 54% 48% at 10% 6%, rgba(236, 72, 153, 0.20), transparent 60%),
+        radial-gradient(ellipse 50% 48% at 34% 54%, rgba(99, 102, 241, 0.24), transparent 64%),
+        radial-gradient(ellipse 46% 46% at 74% 60%, rgba(56, 189, 248, 0.17), transparent 62%),
+        radial-gradient(ellipse 54% 50% at 14% 96%, rgba(249, 115, 22, 0.17), transparent 64%),
+        radial-gradient(ellipse 54% 48% at 88% 96%, rgba(139, 92, 246, 0.24), transparent 62%),
+        linear-gradient(155deg, #0b0d16 0%, #120e1a 48%, #0a1019 100%);
       background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
       background-attachment: fixed;
     }
@@ -206,20 +199,20 @@
     section[id] { scroll-margin-top: 4.5rem }
     .briefing { margin-block: clamp(20px, 3vh, 30px) clamp(18px, 2.5vh, 24px) }
     h1 { margin: 0 0 8px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 600; letter-spacing: -.01em; line-height: 1.3 }
-    p { margin: 0 0 12px; color: var(--body-text); text-wrap: pretty; overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.72 }
+    p { margin: 0 0 12px; color: var(--body-text); overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.72 }
     .briefing p { max-width: 52em; font-size: 15px; margin-bottom: 0 }
 
     .spread { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 20px; align-items: start }
     .work, .verification {
       min-width: 0; padding: 24px 26px;
       background: var(--card-glass);
-      backdrop-filter: blur(24px) saturate(175%);
-      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
       border: 1px solid var(--glass-border); border-radius: 16px;
-      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.065), 0 18px 42px -14px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 0 0.5px rgba(32, 46, 110, 0.065), 0 14px 36px -12px rgba(32, 46, 110, 0.085), 0 4px 12px -4px rgba(32, 46, 110, 0.045), inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px rgba(255, 255, 255, 0.48);
     }
     :root[data-theme="dark"] .work, :root[data-theme="dark"] .verification {
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.32), 0 20px 48px -14px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.24), 0 18px 44px -14px rgba(6, 8, 24, 0.44), 0 4px 12px -4px rgba(6, 8, 24, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(186, 178, 255, 0.055);
     }
     h2 { margin: 0 0 10px; font-size: 17px; font-weight: 600; color: var(--ink) }
     h3 { margin: 18px 0 8px; font-size: 14.5px; font-weight: 600; color: var(--ink) }
@@ -552,7 +545,7 @@ console.assert(nextCount(2, 1) === 3, "最后一个位置");</code></pre>
     function applyTheme(next) {
       document.documentElement.dataset.theme = next;
       const meta = document.getElementById("themeColor");
-      if (meta) meta.content = next === "dark" ? "#0d0f13" : "#f3f6fb";
+      if (meta) meta.content = next === "dark" ? "#0b0d16" : "#f3f1fb";
       const btn = document.getElementById("theme-toggle");
       if (btn) {
         btn.setAttribute("aria-pressed", String(next === "dark"));

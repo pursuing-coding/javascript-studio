@@ -34,16 +34,6 @@ document.addEventListener("pointerdown", () => {
   document.documentElement.classList.remove("is-keyboard-nav");
 }, true);
 
-// Auto-reveal sleek overlay scrollbar thumbs only while actively scrolling
-const scrollTimers = new WeakMap();
-document.addEventListener("scroll", event => {
-  const target = event.target;
-  if (!(target instanceof HTMLElement)) return;
-  target.classList.add("is-scrolling");
-  clearTimeout(scrollTimers.get(target));
-  scrollTimers.set(target, setTimeout(() => target.classList.remove("is-scrolling"), 750));
-}, { capture: true, passive: true });
-
 function currentTheme() {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
@@ -51,7 +41,7 @@ function applyTheme(theme) {
   const value = theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = value;
   const meta = el("themeColor");
-  if (meta) meta.content = value === "dark" ? "#0d0f13" : "#f3f6fb";
+  if (meta) meta.content = value === "dark" ? "#0b0d16" : "#f3f1fb";
   const toggle = el("theme-toggle");
   if (toggle) {
     toggle.setAttribute("aria-pressed", String(value === "dark"));
@@ -145,18 +135,44 @@ function setInstruction(element, text) {
   }));
 }
 const lockSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-function closeCatalog(restoreFocus = false) {
+let catalogCloseTimer = null;
+function closeCatalog(restoreFocus = false, { immediate = false } = {}) {
   const menu = el("catalog-menu");
   const toggle = el("catalog-toggle");
-  if (!menu || menu.hidden) return;
-  menu.hidden = true;
+  if (!menu) return;
+  if (catalogCloseTimer) {
+    clearTimeout(catalogCloseTimer);
+    catalogCloseTimer = null;
+  }
   toggle?.setAttribute("aria-expanded", "false");
-  if (restoreFocus) toggle?.focus();
+  if (menu.hidden) {
+    menu.classList.remove("is-closing");
+    return;
+  }
+  const finish = () => {
+    menu.classList.remove("is-closing");
+    menu.hidden = true;
+    if (restoreFocus) toggle?.focus();
+  };
+  if (immediate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    finish();
+    return;
+  }
+  menu.classList.add("is-closing");
+  catalogCloseTimer = setTimeout(() => {
+    catalogCloseTimer = null;
+    finish();
+  }, 115);
 }
 function openCatalog(focusMenu = false) {
   const menu = el("catalog-menu");
   const toggle = el("catalog-toggle");
   if (!menu || !toggle) return;
+  if (catalogCloseTimer) {
+    clearTimeout(catalogCloseTimer);
+    catalogCloseTimer = null;
+  }
+  menu.classList.remove("is-closing");
   menu.hidden = false;
   toggle.setAttribute("aria-expanded", "true");
   const currentBtn = catalogItems[current];
@@ -169,7 +185,7 @@ function openCatalog(focusMenu = false) {
 function toggleCatalog() {
   const menu = el("catalog-menu");
   if (!menu) return;
-  if (menu.hidden) openCatalog(false);
+  if (menu.hidden || menu.classList.contains("is-closing")) openCatalog(false);
   else closeCatalog(false);
 }
 function updateControls() {
@@ -521,14 +537,21 @@ function reclampPip() {
   }
 }
 let lastPreviewTrigger = null;
+let previewCloseTimer = null;
 function expandPreview(triggerEl = document.activeElement) {
   const previewPane = el("preview");
   const backdrop = el("preview-backdrop");
   if (!previewPane || !backdrop || previewPane.classList.contains("is-expanded")) return;
-  closeCatalog(false);
+  if (previewCloseTimer) {
+    clearTimeout(previewCloseTimer);
+    previewCloseTimer = null;
+  }
+  closeCatalog(false, { immediate: true });
   lastPreviewTrigger = triggerEl instanceof HTMLElement ? triggerEl : el("toggle-preview-zoom");
+  backdrop.classList.remove("is-closing");
   backdrop.hidden = false;
   previewPane.classList.add("is-expanded");
+  document.body.classList.add("is-preview-expanded");
   try {
     screen?.contentWindow?.postMessage({ studioCompact: false }, "*");
     pendingPreview?.frame?.contentWindow?.postMessage({ studioCompact: false }, "*");
@@ -539,13 +562,30 @@ function collapsePreview(restoreFocus = false) {
   const previewPane = el("preview");
   const backdrop = el("preview-backdrop");
   if (!previewPane || !previewPane.classList.contains("is-expanded")) return;
+  if (previewCloseTimer) {
+    clearTimeout(previewCloseTimer);
+    previewCloseTimer = null;
+  }
   previewPane.classList.remove("is-expanded");
-  if (backdrop) backdrop.hidden = true;
+  document.body.classList.remove("is-preview-expanded");
   reclampPip();
   try {
     screen?.contentWindow?.postMessage({ studioCompact: true }, "*");
     pendingPreview?.frame?.contentWindow?.postMessage({ studioCompact: true }, "*");
   } catch {}
+  if (backdrop) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      backdrop.classList.remove("is-closing");
+      backdrop.hidden = true;
+    } else {
+      backdrop.classList.add("is-closing");
+      previewCloseTimer = setTimeout(() => {
+        previewCloseTimer = null;
+        backdrop.classList.remove("is-closing");
+        backdrop.hidden = true;
+      }, 115);
+    }
+  }
   if (restoreFocus && lastPreviewTrigger?.isConnected) lastPreviewTrigger.focus();
   lastPreviewTrigger = null;
 }
@@ -775,12 +815,36 @@ function editRange(start, end, replacement, nextStart, nextEnd = nextStart, dire
   updateActiveLine();
 }
 let lastModalTrigger = null;
-function closeModal(restoreFocus = false) {
+let modalCloseTimer = null;
+function closeModal(restoreFocus = false, { immediate = false } = {}) {
   const modal = el("studio-modal");
-  if (!modal || modal.hidden) return;
-  modal.hidden = true;
-  if (restoreFocus && lastModalTrigger?.isConnected) lastModalTrigger.focus();
+  if (!modal) return;
+  if (modalCloseTimer) {
+    clearTimeout(modalCloseTimer);
+    modalCloseTimer = null;
+  }
+  if (modal.hidden) {
+    modal.classList.remove("is-closing");
+    document.body.classList.remove("is-modal-open");
+    return;
+  }
+  document.body.classList.remove("is-modal-open");
+  const trigger = restoreFocus ? lastModalTrigger : null;
   lastModalTrigger = null;
+  const finish = () => {
+    modal.classList.remove("is-closing");
+    modal.hidden = true;
+    if (trigger?.isConnected) trigger.focus();
+  };
+  if (immediate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    finish();
+    return;
+  }
+  modal.classList.add("is-closing");
+  modalCloseTimer = setTimeout(() => {
+    modalCloseTimer = null;
+    finish();
+  }, 115);
 }
 const cheatsheetCards = [
   {
@@ -843,6 +907,12 @@ function renderCheatsheet() {
 function openModal(mode, triggerEl = document.activeElement) {
   const modal = el("studio-modal");
   if (!modal) return;
+  if (modalCloseTimer) {
+    clearTimeout(modalCloseTimer);
+    modalCloseTimer = null;
+  }
+  closeCatalog(false, { immediate: true });
+  modal.classList.remove("is-closing");
   const titles = { hint: "这题的提示", solution: "参考答案", answer: "思考解析", reset: "重置全部进度", cheatsheet: "JS 语法速查" };
   if (mode === "cheatsheet") renderCheatsheet();
   modal.dataset.kind = mode;
@@ -856,16 +926,25 @@ function openModal(mode, triggerEl = document.activeElement) {
   if (cheatPane) cheatPane.hidden = mode !== "cheatsheet";
   lastModalTrigger = triggerEl instanceof HTMLElement ? triggerEl : null;
   modal.hidden = false;
+  document.body.classList.add("is-modal-open");
   el("modal-close")?.focus();
 }
+let hasBootedLesson = false;
 function openLesson(i) {
   cancelCheck();
   clearConsole();
-  closeCatalog(false);
-  closeModal(false);
+  closeCatalog(false, { immediate: true });
+  closeModal(false, { immediate: true });
   current = i;
   write("current",String(i));
   const lesson = lessons[i];
+  const guidePane = document.querySelector(".guide-pane");
+  if (hasBootedLesson && guidePane) {
+    guidePane.classList.remove("is-entering");
+    void guidePane.offsetWidth;
+    guidePane.classList.add("is-entering");
+  }
+  hasBootedLesson = true;
   const eyebrowStep = el("eyebrow-step");
   if (eyebrowStep) eyebrowStep.textContent = i < coreCount ? "第 " + String(i + 1).padStart(2, "0") + " 场" : "选做委托";
   const phaseEl = el("phase");
@@ -1371,7 +1450,7 @@ async function asset(path, signal) {
   return response.text();
 }
 try {
-  [template,styles] = await Promise.all([asset("./theater.html?v=20"),asset("./theater.css?v=20")]);
+  [template,styles] = await Promise.all([asset("./theater.html?v=22"),asset("./theater.css?v=22")]);
   const list = el("catalog-list");
   for (const phase of phaseNames) {
     const group = document.createElement("div");
